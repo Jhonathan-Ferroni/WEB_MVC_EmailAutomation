@@ -1,0 +1,43 @@
+# Build
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VSCode
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Banco de dados local
+*.mdf
+*.ldf
+
+# Entity Framework
+Migrations/*Designer.cs
+
+# Secrets
+appsettings.Development.json
+secrets.json
+
+# Publicação
+publish/
+out/
+
+# Node (caso use frontend)
+node_modules/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
