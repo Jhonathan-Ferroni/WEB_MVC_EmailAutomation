@@ -53,4 +53,58 @@ public class ClientesController : Controller
         return View(model);
     }
 
+    //GET: 
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound("Id não recebido pelo sistema");
+        }
+        var cliente = await _db.Clientes.FindAsync(id);
+        if (cliente == null) return NotFound("Usuário não encontrado no banco de dados");
+
+        return View(cliente);
+    }
+
+    //POST:
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Cliente cliente)
+    {
+        if(id != cliente.Id) return NotFound();
+        
+        if (ModelState.IsValid)
+        {
+            _db.Clientes.Update(cliente);
+            await _db.SaveChangesAsync();
+            return RedirectToAction("Index");
+        }
+        return View(cliente);
+    }
+
+    //GET
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound("Id não recebido pelo sistema");
+        }
+        var cliente = await _db.Clientes.FindAsync(id);
+        if (cliente == null) return NotFound("Usuário não encontrado no banco de dados");
+
+        return View(cliente);
+    }
+
+    //POST:
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var cliente = await _db.Clientes.FindAsync(id);
+        if (cliente == null) return NotFound("Usuário não encontrado no banco de dados");
+        _db.Clientes.Remove(cliente);
+        await _db.SaveChangesAsync();
+        return RedirectToAction("Index");
+    }
+
 }
