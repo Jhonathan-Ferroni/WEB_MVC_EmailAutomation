@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks; // Necessário para o Task
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WEB_MVC_EmailAutomation.Data;
 using WEB_MVC_EmailAutomation.Services;
 
@@ -11,23 +13,22 @@ public class AutomacaoController : Controller
     private readonly AppDbContext _db;
     private readonly EmailService _emailService;
 
-    // O sistema Web injeta o Banco e o Serviço de Email automaticamente aqui
     public AutomacaoController(AppDbContext db, EmailService emailService)
     {
         _db = db;
         _emailService = emailService;
     }
 
-    // Essa é a Action que será disparada quando você clicar num botão na tela
-    public IActionResult DispararEmails()
+    // 1. Transformamos a ação em async Task
+    public async Task<IActionResult> DispararEmails()
     {
         int anoAtual = DateTime.Now.Year;
         DateTime dataAtual = DateTime.Now.Date;
         int cuponsEnviados = 0;
         string logMensagem = "";
 
-        // SUA LÓGICA EXATAMENTE COMO ERA ANTES (apenas usando o _db e o _emailService)
-        var clientesElegiveis = _db.Clientes.Where(c => c.AnoUltimoCupom != anoAtual).ToList();
+        // Trazendo a lista do banco
+        var clientesElegiveis = await _db.Clientes.Where(c => c.AnoUltimoCupom != anoAtual).ToListAsync();
 
         foreach (var cliente in clientesElegiveis)
         {
@@ -42,7 +43,8 @@ public class AutomacaoController : Controller
 
             if (diferenca.TotalDays <= 14 && diferenca.TotalDays >= 0)
             {
-                bool sucesso = _emailService.EnviarCupomAniversario(cliente.Nome, cliente.Email);
+                // 2. AQUI ESTÁ A CORREÇÃO! Usando o novo nome com "await"
+                bool sucesso = await _emailService.EnviarCupomAniversarioAsync(cliente.Nome, cliente.Email);
 
                 if (sucesso)
                 {
@@ -55,7 +57,8 @@ public class AutomacaoController : Controller
 
         if (cuponsEnviados > 0)
         {
-            _db.SaveChanges(); // Salva no banco de dados
+            // 3. Aproveitamos para salvar de forma assíncrona também
+            await _db.SaveChangesAsync();
             logMensagem += $"<br/><strong>TOTAL: {cuponsEnviados} registro(s) atualizado(s) no MySQL!</strong>";
         }
         else
@@ -63,7 +66,6 @@ public class AutomacaoController : Controller
             logMensagem = "Nenhum cliente está na janela de 14 dias para receber o cupom hoje.";
         }
 
-        // Em vez de Console.WriteLine, mandamos o resultado para a tela do navegador!
         return Content(logMensagem, "text/html");
     }
 }

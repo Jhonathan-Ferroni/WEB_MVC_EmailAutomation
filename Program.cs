@@ -10,8 +10,11 @@ builder.Services.AddControllersWithViews();
 // 2. Avisa o sistema Web que o EmailService existe
 builder.Services.AddScoped<EmailService>();
 
-// 3. Avisa o sistema Web que o AppDbContext existe e ensina a conectar no MySQL
-string connectionString = "Server=localhost;Database=web_mvc_emailautomation;Uid=root;Pwd=1234567;";
+builder.Services.AddHostedService<EmailBackgroundService>();
+
+// 3. Puxa a string de conexão de forma segura e limpa
+string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
